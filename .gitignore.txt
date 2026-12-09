@@ -1,0 +1,4 @@
+nba_players_2025_26.csv
+__pycache__/
+*.pyc
+.venv/
