@@ -186,13 +186,6 @@ print(
 
 print("\nTOTAL PLAYERS WITH MISSING POSITIONS:")
 print(len(missing_positions))
-# Save our NBA player dataset
-players_with_positions.to_csv(
-    "nba_players_2025_26.csv",
-    index=False
-)
-
-print("\nDATASET SAVED SUCCESSFULLY!")
 # Calculate True Shooting Percentage
 
 players_with_positions["TS_PCT"] = (
@@ -415,14 +408,11 @@ print(
 
 scoring_stats = [
     "PTS_PERCENTILE",
-    "TS_PCT_PERCENTILE",
-    "EFG_PCT_PERCENTILE"
+    "TS_PCT_PERCENTILE"
 ]
-
 playmaking_stats = [
     "AST_PCT_PERCENTILE",
     "AST_TO_PERCENTILE",
-    "AST_RATIO_PERCENTILE",
     "E_TOV_PCT_PERCENTILE"
 ]
 
@@ -442,6 +432,7 @@ qualified_players["SCORING_SCORE"] = (
     qualified_players[scoring_stats].mean(axis=1)
 )
 
+
 qualified_players["PLAYMAKING_SCORE"] = (
     qualified_players[playmaking_stats].mean(axis=1)
 )
@@ -453,8 +444,9 @@ qualified_players["REBOUNDING_SCORE"] = (
 qualified_players["DEFENSE_SCORE"] = (
     qualified_players[defense_stats].mean(axis=1)
 )
+# Display sample player category scores
 
-print("\nPLAYER CATEGORY SCORES CREATED!")
+print("\nSAMPLE PLAYER CATEGORY SCORES:")
 
 print(
     qualified_players[
@@ -465,11 +457,22 @@ print(
             "REBOUNDING_SCORE",
             "DEFENSE_SCORE"
         ]
-    ]
-    .head(10)
-    .round(2)
-    .to_string(index=False)
+    ].head(10).to_string(index=False)
 )
+# Check relationships between playmaking metrics
+
+print("\nPLAYMAKING METRIC CORRELATIONS:")
+
+correlation_matrix = qualified_players[
+    [
+        "AST_PCT_PERCENTILE",
+        "AST_RATIO_PERCENTILE",
+        "AST_TO_PERCENTILE",
+        "E_TOV_PCT_PERCENTILE"
+    ]
+].corr()
+
+print(correlation_matrix.round(2).to_string())
 
 # Inspect available player positions
 
@@ -509,3 +512,17 @@ print(position_df.head(10).to_string(index=False))
 print("\nAVAILABLE ADVANCED STATISTICS:")
 
 print(players_with_positions.columns.tolist())
+# Save our NBA player dataset
+players_with_positions.to_csv(
+    "nba_players_2025_26.csv",
+    index=False
+)
+
+print("\nDATASET SAVED SUCCESSFULLY!")
+# Save player evaluation results
+qualified_players.to_csv(
+    "nba_player_evaluations_2025_26.csv",
+    index=False
+)
+
+print("\nPLAYER EVALUATIONS SAVED SUCCESSFULLY!")
