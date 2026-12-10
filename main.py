@@ -211,6 +211,8 @@ print(
 qualified_players = players_with_positions[
     players_with_positions["GP"] >= 20
 ]
+print("\nQUALIFIED PLAYER POSITION DISTRIBUTION:")
+print(qualified_players["POSITION"].value_counts(dropna=False))
 
 print("\nTOP 10 PLAYERS BY TRUE SHOOTING PERCENTAGE (20+ GAMES):")
 
@@ -244,6 +246,7 @@ print(
     .head(10)
     .to_string(index=False)
 )
+
 # Calculate Assist-to-Turnover Ratio
 
 players_with_positions["AST_TO_RATIO"] = (
@@ -331,12 +334,49 @@ evaluation_stats = [
 
 print("\nSTATISTICS SELECTED FOR PLAYER EVALUATION:")
 print(evaluation_stats)
+
 # Filter players for evaluation
 
 qualified_players = players_with_positions[
     players_with_positions["GP"] >= 20
 ].copy()
+# Create broader position groups
+def assign_position_group(position):
+    if position in ["G", "G-F", "F-G"]:
+        return "Guard"
+    elif position in ["F", "F-C", "C-F"]:
+        return "Forward"
+    elif position == "C":
+        return "Center"
+    else:
+        return "Unknown"
 
+
+qualified_players["POSITION_GROUP"] = (
+    qualified_players["POSITION"].apply(assign_position_group)
+)
+
+print("\nSIMPLIFIED POSITION GROUPS:")
+print(qualified_players["POSITION_GROUP"].value_counts())
+
+# Calculate scoring percentiles within known position groups
+
+known_position_players = qualified_players["POSITION_GROUP"] != "Unknown"
+
+for stat in ["PTS", "TS_PCT"]:
+    percentile_column = stat + "_POSITION_PERCENTILE"
+
+    qualified_players[percentile_column] = float("nan")
+
+    qualified_players.loc[known_position_players, percentile_column] = (
+        qualified_players.loc[known_position_players]
+        .groupby("POSITION_GROUP")[stat]
+        .rank(pct=True) * 100
+    )
+
+print("\nPOSITION-ADJUSTED SCORING PERCENTILES CALCULATED!")
+print("Players included:", known_position_players.sum())
+print("Players excluded due to unknown position:", (~known_position_players).sum())
 print("\nPLAYER EVALUATION SAMPLE:")
 print("Total players:", len(qualified_players))
 print("Minimum games required: 20")
@@ -512,6 +552,14 @@ print(position_df.head(10).to_string(index=False))
 print("\nAVAILABLE ADVANCED STATISTICS:")
 
 print(players_with_positions.columns.tolist())
+
+# Check player position distribution
+print("\nPLAYER POSITION DISTRIBUTION:")
+print(players_with_positions["POSITION"].value_counts(dropna=False))
+
+print("\nMISSING PLAYER POSITIONS:")
+print(players_with_positions["POSITION"].isna().sum())
+
 # Save our NBA player dataset
 players_with_positions.to_csv(
     "nba_players_2025_26.csv",
